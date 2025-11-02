@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Castle of Shadows: The Vampire's Confession</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Crimson+Text:ital,wght@0,400;1,600&family=Parisienne&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #000;
+            color: #fff;
+            overflow-x: hidden;
+            position: relative;
+        }
+        .scene {
+            display: none;
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            text-align: center;
+        }
+        .scene.active {
+            display: flex;
+            animation: fadeIn 1.5s ease-in;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        .bg-horror {
+            background: linear-gradient(to bottom, #0a0a0a, #1a0000);
+        }
+        .bg-romantic {
+            background: linear-gradient(135deg, #1a0000, #2d0a0a, #3d1a1a);
+        }
+        .spider {
+            position: absolute;
+            width: 50px;
+            height: 50px;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="18" fill="%23222"/><circle cx="45" cy="45" r="4" fill="%23f00"/><circle cx="55" cy="45" r="4" fill="%23f00"/><line x1="50" y1="50" x2="15" y2="25" stroke="%23444" stroke-width="3"/><line x1="50" y1="50" x2="85" y2="25" stroke="%23444" stroke-width="3"/><line x1="50" y1="50" x2="10" y2="50" stroke="%23444" stroke-width="3"/><line x1="50" y1="50" x2="90" y2="50" stroke="%23444" stroke-width="3"/><line x1="50" y1="50" x2="15" y2="75" stroke="%23444" stroke-width="3"/><line x1="50" y1="50" x2="85" y2="75" stroke="%23444" stroke-width="3"/></svg>') center/contain no-repeat;
+            animation: spiderWalk 12s linear infinite;
+            filter: drop-shadow(0 0 8px #f00);
+        }
+        @keyframes spiderWalk {
+            0%, 100% { top: -50px; left: 10%; }
+            25% { top: 30%; left: 80%; }
+            50% { top: 60%; left: 20%; }
+            75% { top: 80%; left: 70%; }
+        }
+        .web {
+            position: absolute;
+            width: 200px;
+            height: 200px;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><defs><radialGradient id="webgrad"><stop offset="0%25" stop-color="%23666" stop-opacity="0.6"/><stop offset="100%25" stop-color="%23333" stop-opacity="0.2"/></radialGradient></defs><circle cx="100" cy="100" r="90" fill="none" stroke="url(%23webgrad)" stroke-width="1"/><circle cx="100" cy="100" r="60" fill="none" stroke="url(%23webgrad)" stroke-width="1"/><circle cx="100" cy="100" r="30" fill="none" stroke="url(%23webgrad)" stroke-width="1"/><line x1="100" y1="10" x2="100" y2="190" stroke="url(%23webgrad)" stroke-width="1"/><line x1="10" y1="100" x2="190" y2="100" stroke="url(%23webgrad)" stroke-width="1"/><line x1="30" y1="30" x2="170" y2="170" stroke="url(%23webgrad)" stroke-width="1"/><line x1="170" y1="30" x2="30" y2="170" stroke="url(%23webgrad)" stroke-width="1"/></svg>') center/contain no-repeat;
+            opacity: 0.4;
+            animation: webSway 4s ease-in-out infinite;
+        }
+        @keyframes webSway {
+            0%, 100% { transform: rotate(0deg); }
+            50% { transform: rotate(5deg); }
+        }
+        .ghost {
+            position: absolute;
+            width: 60px;
+            height: 90px;
+            background: radial-gradient(ellipse at center, rgba(150, 150, 200, 0.6), rgba(100, 100, 150, 0.3));
+            border-radius: 50% 50% 0 0;
+            animation: ghostFloat 7s ease-in-out infinite;
+            opacity: 0.6;
+            filter: blur(1px) drop-shadow(0 0 15px rgba(150, 150, 200, 0.8));
+        }
+        .ghost::before {
+            content: '';
+            position: absolute;
+            width: 15px;
+            height: 15px;
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 50%;
+            top: 25px;
+            left: 15px;
+        }
+        .ghost::after {
+            content: '';
+            position: absolute;
+            width: 15px;
+            height: 15px;
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 50%;
+            top: 25px;
+            right: 15px;
+        }
+        @keyframes ghostFloat {
+            0%, 100% { transform: translateY(0) translateX(0); opacity: 0.6; }
+            50% { transform: translateY(-40px) translateX(30px); opacity: 0.8; }
+        }
+        .heart-float {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path d="M50 90 L20 60 Q10 50 20 35 T50 30 Q60 20 70 35 T80 60 Z" fill="%23ff0055"/></svg>') center/contain no-repeat;
+            animation: heartRise 10s linear infinite;
+            opacity: 0;
+            filter: drop-shadow(0 0 10px #ff0055);
+        }
+        @keyframes heartRise {
+            0% { bottom: -50px; opacity: 0; }
+            10% { opacity: 0.8; }
+            90% { opacity: 0.8; }
+            100% { bottom: 110%; opacity: 0; }
+        }
+        .butterfly {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><ellipse cx="30" cy="40" rx="20" ry="30" fill="%23ff69b4" opacity="0.8"/><ellipse cx="70" cy="40" rx="20" ry="30" fill="%23ff1493" opacity="0.8"/><ellipse cx="30" cy="65" rx="15" ry="20" fill="%23ff69b4" opacity="0.7"/><ellipse cx="70" cy="65" rx="15" ry="20" fill="%23ff1493" opacity="0.7"/><line x1="50" y1="30" x2="50" y2="80" stroke="%23333" stroke-width="3"/><circle cx="50" cy="25" r="5" fill="%23333"/></svg>') center/contain no-repeat;
+            animation: butterflyFly 15s ease-in-out infinite;
+            filter: drop-shadow(0 0 8px #ff69b4);
+        }
+        @keyframes butterflyFly {
+            0%, 100% { left: -50px; top: 20%; }
+            25% { left: 30%; top: 40%; }
+            50% { left: 70%; top: 25%; }
+            75% { left: 40%; top: 60%; }
+        }
+        h1 {
+            font-family: 'Cinzel Decorative', cursive;
+            font-size: 3.5rem;
+            text-shadow: 0 0 20px #ff0055, 0 0 40px #ff0055;
+            margin-bottom: 30px;
+            animation: textGlow 2s ease-in-out infinite alternate;
+        }
+        @keyframes textGlow {
+            from { text-shadow: 0 0 20px #ff0055, 0 0 40px #ff0055; }
+            to { text-shadow: 0 0 30px #ff0055, 0 0 60px #ff0055, 0 0 80px #ff0055; }
+        }
+        .btn {
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            background: linear-gradient(135deg, #8b0000, #ff0055);
+            border: none;
+            color: #fff;
+            cursor: pointer;
+            border-radius: 50px;
+            margin: 10px;
+            box-shadow: 0 0 20px #ff0055;
+            transition: all 0.3s;
+            font-family: 'Poppins', sans-serif;
+        }
+        .btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 40px #ff0055;
+        }
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 100px);
+            gap: 15px;
+            margin: 30px auto;
+        }
+        .card {
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(135deg, #1a0000, #2d0a0a);
+            border: 2px solid #ff0055;
+            border-radius: 10px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            transition: transform 0.3s;
+            position: relative;
+            box-shadow: 0 0 15px rgba(255, 0, 85, 0.3);
+        }
+        .card.flipped {
+            background: linear-gradient(135deg, #2d0a0a, #4d1a1a);
+            border-color: #ff3377;
+            box-shadow: 0 0 25px rgba(255, 51, 119, 0.6);
+        }
+        .card.matched {
+            background: linear-gradient(135deg, #0a3d0a, #1a5d1a);
+            border-color: #00ff00;
+            box-shadow: 0 0 25px rgba(0, 255, 0, 0.6);
+            pointer-events: none;
+        }
+        .card .back {
+            position: absolute;
+            display: block;
+        }
+        .card .front {
+            display: none;
+        }
+        .card.flipped .back {
+            display: none;
+        }
+        .card.flipped .front {
+            display: block;
+        }
+        input[type="text"], input[type="password"] {
+            padding: 15px;
+            font-size: 1.1rem;
+            border: 2px solid #ff0055;
+            background: rgba(20, 0, 10, 0.9);
+            color: #ffccdd;
+            border-radius: 10px;
+            margin: 10px;
+            text-align: center;
+            box-shadow: 0 0 20px rgba(255, 0, 85, 0.4);
+        }
+        input[type="text"]::placeholder, input[type="password"]::placeholder {
+            color: #ff77aa;
+        }
+        .bat-game {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            height: 400px;
+            background: rgba(10, 0, 5, 0.8);
+            border: 3px solid #ff0055;
+            border-radius: 15px;
+            overflow: hidden;
+            margin: 20px auto;
+            box-shadow: 0 0 30px rgba(255, 0, 85, 0.5);
+        }
+        .bat, .bomb {
+            position: absolute;
+            width: 50px;
+            height: 50px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .bat:hover, .bomb:hover {
+            transform: scale(1.3);
+        }
+        .bat {
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path d="M50 30 Q30 20 20 35 L30 50 Q35 40 50 45 Q65 40 70 50 L80 35 Q70 20 50 30 M50 45 L50 70 M40 60 L50 70 L60 60" stroke="%23000" stroke-width="3" fill="%23333"/><circle cx="45" cy="35" r="3" fill="%23f00"/><circle cx="55" cy="35" r="3" fill="%23f00"/></svg>') center/contain no-repeat;
+            filter: drop-shadow(0 0 8px #666);
+        }
+        .bomb {
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="60" r="25" fill="%23222"/><line x1="50" y1="35" x2="50" y2="20" stroke="%23ff6600" stroke-width="3"/><circle cx="50" cy="15" r="5" fill="%23ff3300"/><path d="M 45 55 L 55 65 M 55 55 L 45 65" stroke="%23ff0" stroke-width="2"/></svg>') center/contain no-repeat;
+            filter: drop-shadow(0 0 10px #ff3300);
+        }
+        .text-animate {
+            opacity: 0;
+            transform: translateY(30px);
+            animation: slideUp 1.2s ease-out forwards;
+        }
+        @keyframes slideUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .success-message {
+            background: linear-gradient(135deg, rgba(139, 0, 0, 0.6), rgba(80, 0, 40, 0.6));
+            padding: 25px;
+            border-radius: 15px;
+            border: 2px solid #ff0055;
+            box-shadow: 0 0 40px rgba(255, 0, 85, 0.6);
+            margin: 20px auto;
+            max-width: 600px;
+            backdrop-filter: blur(10px);
+        }
+        .success-message p {
+            color: #ffccdd;
+            font-size: 1.4rem;
+            text-shadow: 0 0 15px rgba(255, 0, 85, 0.8);
+            margin: 15px 0;
+        }
+        .success-message strong {
+            color: #ff3377;
+            font-size: 1.6rem;
+            text-shadow: 0 0 20px #ff0055;
+        }
+        .gate-unlock-msg {
+            background: linear-gradient(135deg, rgba(255, 0, 85, 0.3), rgba(139, 0, 0, 0.5));
+            padding: 30px;
+            border-radius: 20px;
+            border: 3px solid #ff0055;
+            box-shadow: 0 0 50px rgba(255, 0, 85, 0.8), inset 0 0 30px rgba(255, 0, 85, 0.2);
+            margin: 30px auto;
+            max-width: 700px;
+        }
+        .gate-unlock-msg p {
+            color: #ffddee;
+            font-size: 1.7rem;
+            font-family: 'Crimson Text', serif;
+            text-shadow: 0 0 20px #ff0055, 0 0 30px #ff0055;
+            line-height: 1.6;
+        }
+        .bat-reveal-message {
+            background: linear-gradient(135deg, rgba(139, 0, 0, 0.7), rgba(80, 0, 40, 0.7));
+            padding: 30px 40px;
+            border-radius: 20px;
+            border: 3px solid #ff0055;
+            box-shadow: 0 0 50px rgba(255, 0, 85, 0.9);
+            margin: 25px auto;
+            max-width: 650px;
+            font-size: 2rem;
+            color: #ffddee;
+            font-family: 'Parisienne', cursive;
+            text-shadow: 0 0 25px rgba(255, 221, 238, 1);
+            animation: messagePopIn 0.6s ease-out;
+        }
+        @keyframes messagePopIn {
+            0% { transform: scale(0.5); opacity: 0; }
+            60% { transform: scale(1.1); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .confession-text {
+            font-family: 'Crimson Text', serif;
+            font-size: 1.4rem;
+            line-height: 1.9;
+            max-width: 800px;
+            margin: 20px auto;
+        }
+        .confession-text p {
+            margin: 18px 0;
+            background: linear-gradient(135deg, rgba(255, 0, 85, 0.15), rgba(139, 0, 0, 0.2));
+            padding: 15px 25px;
+            border-radius: 12px;
+            border-left: 4px solid #ff0055;
+            color: #ffccdd;
+            text-shadow: 0 0 12px rgba(255, 204, 221, 0.6);
+            box-shadow: 0 0 20px rgba(255, 0, 85, 0.3);
+        }
+        .special-name {
+            font-family: 'Parisienne', cursive;
+            font-size: 3rem;
+            color: #ff3377;
+            text-shadow: 0 0 25px #ff0055, 0 0 40px #ff0055;
+            background: linear-gradient(135deg, rgba(255, 0, 85, 0.3), rgba(255, 51, 119, 0.3));
+            padding: 20px;
+            border-radius: 15px;
+            border: 2px solid #ff0055;
+        }
+        .proposal-img {
+            max-width: 320px;
+            border-radius: 15px;
+            margin: 20px 0;
+            border: 4px solid #ff0055;
+            box-shadow: 0 0 40px #ff0055, 0 0 60px rgba(255, 0, 85, 0.5);
+        }
+        .proposal-video {
+            max-width: 600px;
+            width: 100%;
+            border-radius: 15px;
+            margin: 30px 0;
+            border: 4px solid #ff0055;
+            box-shadow: 0 0 40px #ff0055, 0 0 60px rgba(255, 0, 85, 0.5);
+        }
+        .choice-btns {
+            display: flex;
+            gap: 30px;
+            justify-content: center;
+            margin-top: 30px;
+        }
+        .identity-section {
+            background: linear-gradient(135deg, rgba(139, 0, 0, 0.5), rgba(80, 0, 40, 0.6));
+            padding: 30px;
+            border-radius: 15px;
+            border: 2px solid #ff0055;
+            box-shadow: 0 0 35px rgba(255, 0, 85, 0.7);
+            margin: 25px auto;
+            max-width: 650px;
+        }
+        .identity-section p {
+            color: #ffddee;
+            font-size: 1.5rem;
+            text-shadow: 0 0 15px rgba(255, 221, 238, 0.8);
+            margin-bottom: 20px;
+        }
+        .final-message {
+            background: linear-gradient(135deg, rgba(139, 0, 0, 0.6), rgba(255, 0, 85, 0.3));
+            padding: 35px;
+            border-radius: 20px;
+            border: 3px solid #ff3377;
+            box-shadow: 0 0 50px rgba(255, 51, 119, 0.8);
+            margin: 30px auto;
+            max-width: 750px;
+        }
+        .final-message p {
+            color: #ffddee;
+            font-size: 1.6rem;
+            text-shadow: 0 0 20px rgba(255, 221, 238, 0.9);
+            margin: 15px 0;
+            line-height: 1.7;
+        }
+        @media (max-width: 768px) {
+            h1 { font-size: 2rem; }
+            .card-grid { grid-template-columns: repeat(4, 70px); }
+            .card { width: 70px; height: 70px; font-size: 2rem; }
+            .confession-text { font-size: 1.1rem; }
+            .confession-text p { padding: 12px 18px; }
+            .bat-reveal-message { font-size: 1.5rem; padding: 20px 25px; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Background Music -->
+    <audio id="bgMusic" loop>
+        <source src="music.mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- Scene 1: Entry -->
+    <section class="scene active bg-horror" id="scene1">
+        <div class="spider" style="top: 10%; left: 20%;"></div>
+        <div class="spider" style="top: 50%; left: 70%;"></div>
+        <div class="spider" style="top: 70%; left: 30%;"></div>
+        <div class="web" style="top: 5%; right: 10%;"></div>
+        <div class="web" style="bottom: 10%; left: 5%;"></div>
+        <div class="ghost" style="top: 20%; right: 10%;"></div>
+        <div class="ghost" style="top: 60%; left: 15%;"></div>
+        <div class="ghost" style="bottom: 20%; right: 20%;"></div>
+        <h1>Castle of Shadows:<br>The Vampire's Confession</h1>
+        <button class="btn" onclick="startGame()">Begin the Night</button>
+    </section>
+
+    <!-- Level 1: Memory Card -->
+    <section class="scene bg-horror" id="level1">
+        <div class="spider" style="top: 5%; left: 10%;"></div>
+        <div class="spider" style="top: 60%; right: 15%;"></div>
+        <div class="web" style="top: 10%; right: 5%;"></div>
+        <div class="web" style="bottom: 5%; left: 10%;"></div>
+        <div class="ghost" style="top: 70%; right: 20%;"></div>
+        <div class="ghost" style="top: 30%; left: 10%;"></div>
+        <h1>Unlock the Castle Gate</h1>
+        <div class="card-grid" id="cardGrid"></div>
+        <div id="puzzleComplete" style="display:none;">
+            <div class="success-message">
+                <p class="text-animate">You've unlocked the hidden code: <strong>0211</strong></p>
+                <p class="text-animate" style="animation-delay: 0.5s; color: #ff9999;">Let's go ahead and try to enter the castle…</p>
+                <p class="text-animate" style="animation-delay: 1s; color: #ff6666;">Darkness is rising.</p>
+            </div>
+            <input type="password" id="castlePassword" placeholder="Enter Code" style="animation-delay: 1.5s; opacity: 0; animation: slideUp 1s 1.5s forwards;">
+            <button class="btn" onclick="checkPassword()" style="animation-delay: 2s; opacity: 0; animation: slideUp 1s 2s forwards;">Unlock Gate</button>
+        </div>
+        <div id="gateUnlock" style="display:none;">
+            <div class="gate-unlock-msg text-animate">
+                <p>Oh look — the most beautiful lady of the cosmos dares to enter my castle…</p>
+            </div>
+            <button class="btn" onclick="goToLevel2()" style="animation-delay: 1.5s; opacity: 0; animation: slideUp 1s 1.5s forwards;">Go Ahead 💫</button>
+        </div>
+    </section>
+
+    <!-- Level 2: Bats & Bombs -->
+    <section class="scene bg-horror" id="level2">
+        <div class="spider" style="top: 15%; left: 80%;"></div>
+        <div class="spider" style="bottom: 25%; right: 10%;"></div>
+        <div class="web" style="top: 5%; left: 5%;"></div>
+        <div class="ghost" style="bottom: 10%; left: 10%;"></div>
+        <div class="ghost" style="top: 20%; right: 15%;"></div>
+        <h1>Catch the Bats</h1>
+        <p style="font-size: 1.2rem; color: #ffccdd; text-shadow: 0 0 10px #ff0055;">Click only the bats, avoid bombs!</p>
+        <div id="batScore" style="font-size: 1.5rem; margin: 15px; color: #ff9999; text-shadow: 0 0 15px #ff0055;">Bats Caught: <span id="scoreCount">0</span>/3</div>
+        <div id="batMessagesContainer"></div>
+        <div class="bat-game" id="batGame"></div>
+        <div id="batComplete" style="display:none;">
+            <div class="identity-section">
+                <p class="text-animate">Who are you?</p>
+                <input type="text" id="identityAnswer" placeholder="Your answer..." style="animation-delay: 0.5s; opacity: 0; animation: slideUp 1s 0.5s forwards;">
+                <button class="btn" onclick="checkIdentity()" style="animation-delay: 1s; opacity: 0; animation: slideUp 1s 1s forwards;">Submit</button>
+            </div>
+        </div>
+        <div id="identityCorrect" style="display:none;">
+            <div class="final-message">
+                <p class="text-animate" style="color: #ffc0cb;">Beautiful…</p>
+                <p class="text-animate" style="animation-delay: 0.5s; color: #ffb3ba;">For nineteen years no one dared to reach the Vampire King's heart —</p>
+                <p class="text-animate" style="animation-delay: 1s; color: #ffccdd;">but you did.</p>
+            </div>
+            <button class="btn" onclick="goToConfession()" style="animation-delay: 1.8s; opacity: 0; animation: slideUp 1s 1.8s forwards;">Next ➤</button>
+        </div>
+    </section>
+
+    <!-- Scene 3: Confession -->
+    <section class="scene bg-romantic" id="confession">
+        <div class="heart-float" style="left: 10%; animation-delay: 0s;"></div>
+        <div class="heart-float" style="left: 25%; animation-delay: 2s;"></div>
+        <div class="heart-float" style="left: 45%; animation-delay: 4s;"></div>
+        <div class="heart-float" style="left: 65%; animation-delay: 6s;"></div>
+        <div class="heart-float" style="left: 85%; animation-delay: 1s;"></div>
+        <div class="heart-float" style="left: 15%; animation-delay: 7s;"></div>
+        <div class="butterfly" style="animation-delay: 0s;"></div>
+        <div class="butterfly" style="animation-delay: 5s;"></div>
+        <div class="butterfly" style="animation-delay: 10s;"></div>
+        <div class="confession-text">
+            <p class="text-animate special-name" style="animation-delay: 0s;">Hii Kanak 💖</p>
+            <p class="text-animate" style="animation-delay: 0.5s;">I first saw you in 2024, and Shourit told me about you.</p>
+            <p class="text-animate" style="animation-delay: 1s;">I don't know why, but I felt so attracted — still, I had no courage,</p>
+            <p class="text-animate" style="animation-delay: 1.5s;">so I let my heart swallow that feeling when I got to know you were committed.</p>
+            <p class="text-animate" style="animation-delay: 2s;">But when I finally met you, and we talked — your vibe was unbeatable.</p>
+            <p class="text-animate" style="animation-delay: 2.5s;">I kept falling for you, the energy you carry, even without meeting in person,</p>
+            <p class="text-animate" style="animation-delay: 3s;">I could feel the strong pull that drew me closer every time.</p>
+            <p class="text-animate" style="animation-delay: 3.5s;">I fell for your everything — the way you talk, the way you dance,</p>
+            <p class="text-animate" style="animation-delay: 4s;">the way your presence lights up everything around.</p>
+            <p class="text-animate" style="animation-delay: 4.5s;">You are the best thing that ever happened to me.</p>
+            <p class="text-animate" style="animation-delay: 5s;">I know this might sound awkward,</p>
+            <p class="text-animate" style="animation-delay: 5.5s;">but I have to say it — no matter what.</p>
+            <p class="text-animate" style="animation-delay: 6s;">And in this dark realm, where love is a curse,</p>
+            <p class="text-animate" style="animation-delay: 6.5s;">you became my reason to breathe again.</p>
+            <p class="text-animate" style="animation-delay: 7s; font-style: italic; color: #ff3377; font-size: 1.5rem; text-shadow: 0 0 20px #ff0055;">— From the Vampire's Heart ❤️‍🔥</p>
+        </div>
+        <button class="btn" onclick="goToProposal()" style="animation-delay: 8s; opacity: 0; animation: slideUp 1s 8s forwards;">Continue</button>
+    </section>
+
+    <!-- Scene 4: Proposal -->
+    <section class="scene bg-romantic" id="proposal">
+        <div class="heart-float" style="left: 20%; animation-delay: 0s;"></div>
+        <div class="heart-float" style="left: 40%; animation-delay: 3s;"></div>
+        <div class="heart-float" style="left: 60%; animation-delay: 1s;"></div>
+        <div class="heart-float" style="left: 80%; animation-delay: 4s;"></div>
+        <div class="heart-float" style="left: 30%; animation-delay: 6s;"></div>
+        <div class="butterfly" style="animation-delay: 2s;"></div>
+        <div class="butterfly" style="animation-delay: 8s;"></div>
+        <img src="proposal.jpg" alt="Proposal" class="proposal-img text-animate" style="animation-delay: 0s;">
+        <div class="confession-text" style="animation-delay: 0.5s; opacity: 0; animation: slideUp 1s 0.5s forwards;">
+            <p style="color: #ffd700; text-shadow: 0 0 20px #ffd700, 0 0 30px #ffd700; font-size: 1.5rem;">I want to be your permanent interviewer,</p>
+            <p style="color: #ffdd77; text-shadow: 0 0 20px #ffdd77; font-size: 1.5rem;">and your biggest cheerleader as well, Miss Model.</p>
+            <p style="color: #ffe0aa; text-shadow: 0 0 20px #ffe0aa; font-size: 1.5rem;">I just wanted to cherish and love every second of yours.</p>
+            <p style="color: #ffd700; text-shadow: 0 0 25px #ffd700, 0 0 40px #ffd700; font-size: 1.8rem; margin-top: 25px; font-weight: 600;">Will you be my forever?</p>
+        </div>
+        <div class="choice-btns" style="animation-delay: 1.5s; opacity: 0; animation: slideUp 1s 1.5s forwards;">
+            <button class="btn" onclick="answerYes()">Yes ❤️</button>
+            <button class="btn" onclick="answerNo()">No 💔</button>
+        </div>
+    </section>
+
+    <!-- Scene 5: Yes Response -->
+    <section class="scene bg-romantic" id="responseYes">
+        <div class="heart-float" style="left: 15%; animation-delay: 0s;"></div>
+        <div class="heart-float" style="left: 35%; animation-delay: 2s;"></div>
+        <div class="heart-float" style="left: 55%; animation-delay: 1s;"></div>
+        <div class="heart-float" style="left: 75%; animation-delay: 3s;"></div>
+        <div class="heart-float" style="left: 85%; animation-delay: 0.5s;"></div>
+        <div class="heart-float" style="left: 25%; animation-delay: 5s;"></div>
+        <div class="butterfly" style="animation-delay: 1s;"></div>
+        <div class="butterfly" style="animation-delay: 6s;"></div>
+        <div class="butterfly" style="animation-delay: 11s;"></div>
+        <img src="acceptance.jpg" alt="Together" class="proposal-img text-animate" style="animation-delay: 0s;">
+        <video id="celebrationVideo" class="proposal-video text-animate" style="animation-delay: 0.5s;" controls>
+            <source src="celebration.mp4" type="video/mp4">
+            Your browser does not support the video tag.
+        </video>
+        <div class="confession-text text-animate" style="animation-delay: 1s;">
+            <p style="color: #ff6699; font-size: 1.6rem; text-shadow: 0 0 20px #ff6699;">From now on, I'll try to make every second of your life special —</p>
+            <p style="color: #ff99bb; font-size: 1.6rem; text-shadow: 0 0 20px #ff99bb;">something worth remembering forever.</p>
+            <p style="color: #ffd700; font-size: 2rem; margin-top: 35px; text-shadow: 0 0 25px #ffd700, 0 0 40px #ffd700; font-weight: 600;">Forever begins now… Two hearts, one eternity.</p>
+        </div>
+    </section>
+
+    <!-- Scene 6: No Response -->
+    <section class="scene bg-horror" id="responseNo">
+        <div class="ghost" style="top: 30%; left: 10%;"></div>
+        <div class="ghost" style="bottom: 20%; right: 15%;"></div>
+        <div class="spider" style="top: 50%; right: 20%;"></div>
+        <div class="web" style="top: 10%; left: 15%;"></div>
+        <img src="rejection.jpg" alt="Farewell" class="proposal-img text-animate" style="animation-delay: 0s; filter: grayscale(50%);">
+        <div class="confession-text text-animate" style="animation-delay: 0.5s;">
+            <p style="color: #cc99aa; font-size: 1.5rem; text-shadow: 0 0 15px rgba(204, 153, 170, 0.8);">It doesn't matter if you accept or not —</p>
+            <p style="color: #bb8899; font-size: 1.5rem; text-shadow: 0 0 15px rgba(187, 136, 153, 0.8);">my heart stays with you, forevermore.</p>
+            <p style="color: #997788; font-size: 1.3rem; margin-top: 30px; font-style: italic; text-shadow: 0 0 10px rgba(153, 119, 136, 0.6);">The castle fades into silence…</p>
+        </div>
+    </section>
+
+    <script>
+        const cards = ['🦇', '🦇', '❤️', '❤️', '🌹', '🌹', '♦️', '♦️'];
+        let flippedCards = [];
+        let matchedPairs = 0;
+        let batWords = ['You are', 'regarded as', 'Princess ❤️🙈'];
+        let batsCaught = 0;
+        let gameActive = false;
+        let currentBatIndex = 0;
+
+        function startGame() {
+            const music = document.getElementById('bgMusic');
+            
+            // Smart music start - user ko pata nahi chalega
+            music.play().catch(err => {
+                // Agar browser block kare, to pehle click pe start hoga
+                document.body.addEventListener('click', function playOnce() {
+                    music.play();
+                    document.body.removeEventListener('click', playOnce);
+                }, { once: true });
+            });
+            
+            switchScene('level1');
+            initCardGame();
+        }
+
+        function switchScene(sceneId) {
+            document.querySelectorAll('.scene').forEach(s => s.classList.remove('active'));
+            document.getElementById(sceneId).classList.add('active');
+            
+            if (sceneId === 'responseYes') {
+                setupVideoControls();
+            }
+        }
+
+        function setupVideoControls() {
+            const video = document.getElementById('celebrationVideo');
+            const music = document.getElementById('bgMusic');
+            
+            if (video && music) {
+                video.addEventListener('play', function() {
+                    music.pause();
+                });
+                
+                video.addEventListener('pause', function() {
+                    music.play();
+                });
+                
+                video.addEventListener('ended', function() {
+                    music.play();
+                });
+            }
+        }
+
+        function initCardGame() {
+            const shuffled = cards.sort(() => Math.random() - 0.5);
+            const grid = document.getElementById('cardGrid');
+            grid.innerHTML = '';
+            shuffled.forEach((symbol, idx) => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.innerHTML = `<span class="back">🃏</span><span class="front">${symbol}</span>`;
+                card.onclick = () => flipCard(card, symbol, idx);
+                grid.appendChild(card);
+            });
+        }
+
+        function flipCard(card, symbol, idx) {
+            if (flippedCards.length === 2 || card.classList.contains('flipped')) return;
+            card.classList.add('flipped');
+            flippedCards.push({card, symbol, idx});
+            if (flippedCards.length === 2) {
+                setTimeout(checkMatch, 800);
+            }
+        }
+
+        function checkMatch() {
+            const [first, second] = flippedCards;
+            if (first.symbol === second.symbol && first.idx !== second.idx) {
+                first.card.classList.add('matched');
+                second.card.classList.add('matched');
+                matchedPairs++;
+                if (matchedPairs === 4) {
+                    setTimeout(() => {
+                        document.getElementById('puzzleComplete').style.display = 'block';
+                    }, 500);
+                }
+            } else {
+                first.card.classList.remove('flipped');
+                second.card.classList.remove('flipped');
+            }
+            flippedCards = [];
+        }
+
+        function checkPassword() {
+            const pwd = document.getElementById('castlePassword').value;
+            if (pwd === '0211') {
+                document.getElementById('puzzleComplete').style.display = 'none';
+                document.getElementById('gateUnlock').style.display = 'block';
+            } else {
+                alert('Wrong code! Try again.');
+            }
+        }
+
+        function goToLevel2() {
+            switchScene('level2');
+            setTimeout(startBatGame, 1000);
+        }
+
+        function startBatGame() {
+            gameActive = true;
+            currentBatIndex = 0;
+            const game = document.getElementById('batGame');
+            game.innerHTML = '';
+            
+            spawnNextBat();
+            
+            for (let i = 0; i < 4; i++) {
+                setTimeout(() => {
+                    if (!gameActive) return;
+                    const bomb = document.createElement('div');
+                    bomb.className = 'bomb';
+                    bomb.style.left = Math.random() * 80 + '%';
+                    bomb.style.top = Math.random() * 70 + '%';
+                    bomb.onclick = () => {
+                        alert('Bomb! Game Over. Try again.');
+                        batsCaught = 0;
+                        currentBatIndex = 0;
+                        document.getElementById('scoreCount').textContent = batsCaught;
+                        document.getElementById('batMessagesContainer').innerHTML = '';
+                        goToLevel2();
+                    };
+                    game.appendChild(bomb);
+                }, i * 1500);
+            }
+        }
+
+        function spawnNextBat() {
+            if (!gameActive || currentBatIndex >= 3) return;
+            
+            const game = document.getElementById('batGame');
+            const bat = document.createElement('div');
+            bat.className = 'bat';
+            bat.style.left = Math.random() * 80 + '%';
+            bat.style.top = Math.random() * 70 + '%';
+            bat.onclick = () => catchBat(bat);
+            game.appendChild(bat);
+        }
+
+        function catchBat(bat) {
+            bat.remove();
+            batsCaught++;
+            document.getElementById('scoreCount').textContent = batsCaught;
+            
+            const messageContainer = document.getElementById('batMessagesContainer');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'bat-reveal-message';
+            messageDiv.textContent = batWords[currentBatIndex];
+            messageContainer.appendChild(messageDiv);
+            
+            currentBatIndex++;
+            
+            if (batsCaught === 3) {
+                gameActive = false;
+                setTimeout(() => {
+                    document.getElementById('batGame').style.display = 'none';
+                    document.getElementById('batScore').style.display = 'none';
+                    document.getElementById('batComplete').style.display = 'block';
+                }, 2000);
+            } else {
+                setTimeout(spawnNextBat, 2000);
+            }
+        }
+
+        function checkIdentity() {
+            const answer = document.getElementById('identityAnswer').value.toLowerCase();
+            if (answer.includes('princess')) {
+                document.getElementById('batComplete').style.display = 'none';
+                document.getElementById('identityCorrect').style.display = 'block';
+            } else {
+                alert('Not quite right. Think about what the bats told you.');
+            }
+        }
+
+        function goToConfession() {
+            switchScene('confession');
+        }
+
+        function goToProposal() {
+            switchScene('proposal');
+        }
+
+        function answerYes() {
+            switchScene('responseYes');
+        }
+
+        function answerNo() {
+            switchScene('responseNo');
+        }
+    </script>
+</body>
+</html>
